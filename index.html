@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher AI Prompt Taxonomy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2eb;
+    --ink: #1a1712;
+    --ink-light: #5c5649;
+    --rule: #d4cfc4;
+    --card-bg: #ffffff;
+    --english: #c0392b;
+    --english-soft: #fdf0ef;
+    --humanities: #7b5ea7;
+    --humanities-soft: #f4f0fa;
+    --science: #1a6e8e;
+    --science-soft: #edf5f9;
+    --maths: #2e7d32;
+    --maths-soft: #edf7ee;
+    --technologies: #e65100;
+    --technologies-soft: #fff3eb;
+    --health: #00838f;
+    --health-soft: #e8f7f8;
+    --arts: #ad1457;
+    --arts-soft: #fdf0f5;
+    --languages: #5d4037;
+    --languages-soft: #f5f0ec;
+    --admin: #455a64;
+    --admin-soft: #f0f3f4;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Source Sans 3', Georgia, serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    background: var(--ink);
+    color: #f5f2eb;
+    padding: 0;
+    border-bottom: 4px solid #f5f2eb;
+  }
+
+  .masthead-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 32px 40px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: end;
+  }
+
+  .masthead-kicker {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #b8b0a0;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #f5f2eb;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: #c8b97a;
+  }
+
+  .masthead-sub {
+    margin-top: 16px;
+    font-size: 1.05rem;
+    color: #9e9689;
+    max-width: 560px;
+    line-height: 1.6;
+  }
+
+  .masthead-sub a {
+    color: #c8b97a;
+    text-decoration: none;
+    border-bottom: 1px solid #c8b97a55;
+    transition: border-color 0.2s;
+  }
+
+  .masthead-sub a:hover { border-color: #c8b97a; }
+
+  .masthead-stat {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: #c8b97a;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9e9689;
+    margin-top: 4px;
+  }
+
+  /* ── CITATION STRIP ── */
+  .citation-strip {
+    background: #c8b97a;
+    color: #1a1712;
+    padding: 10px 32px;
+    font-size: 0.82rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .citation-strip-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .citation-strip strong { font-weight: 600; }
+  .citation-strip a { color: #1a1712; text-decoration: underline; }
+
+  /* ── CONTROLS ── */
+  .controls {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 32px 0;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .controls-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-right: 4px;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 380px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-light);
+    pointer-events: none;
+  }
+
+  #search {
+    width: 100%;
+    padding: 10px 14px 10px 38px;
+    border: 1.5px solid var(--rule);
+    border-radius: 6px;
+    background: var(--card-bg);
+    font-family: inherit;
+    font-size: 0.93rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #search:focus { border-color: var(--ink-light); }
+  #search::placeholder { color: #b0aa9e; }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 16px;
+  }
+
+  .pill {
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: var(--card-bg);
+    color: var(--ink-light);
+    border-color: var(--rule);
+    user-select: none;
+  }
+
+  .pill:hover { border-color: var(--ink-light); color: var(--ink); }
+  .pill.active { color: #fff; border-color: transparent; }
+
+  .pill[data-subject="All"].active { background: var(--ink); }
+  .pill[data-subject="English"].active { background: var(--english); }
+  .pill[data-subject="Humanities and Social Science"].active { background: var(--humanities); }
+  .pill[data-subject="Science"].active { background: var(--science); }
+  .pill[data-subject="Maths"].active { background: var(--maths); }
+  .pill[data-subject="Technologies"].active { background: var(--technologies); }
+  .pill[data-subject="Health and physical education"].active { background: var(--health); }
+  .pill[data-subject="The arts"].active { background: var(--arts); }
+  .pill[data-subject="Languages"].active { background: var(--languages); }
+  .pill[data-subject="General / Admin"].active { background: var(--admin); }
+
+  .results-count {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: var(--ink-light);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── SUBJECT SECTIONS ── */
+  .content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+  }
+
+  .subject-section {
+    margin-bottom: 52px;
+  }
+
+  .subject-header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--rule);
+  }
+
+  .subject-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .subject-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-bottom: 2px;
+  }
+
+  .subject-count {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+
+  /* ── CARD GRID ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--rule);
+    border-radius: 8px;
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.09);
+    border-color: #bbb8b0;
+  }
+
+  .card-prompt {
+    font-size: 0.93rem;
+    line-height: 1.6;
+    color: var(--ink);
+    margin-bottom: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .card-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-light);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .cap-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 10px;
+  }
+
+  .cap-tag {
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .cross-subject-badge {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: #f0ebe0;
+    color: var(--ink-light);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: inline-block;
+  }
+
+  /* Subject color themes on cards */
+  .section-english .card::before { background: var(--english); }
+  .section-english .cap-tag { background: var(--english-soft); color: var(--english); }
+
+  .section-humanities .card::before { background: var(--humanities); }
+  .section-humanities .cap-tag { background: var(--humanities-soft); color: var(--humanities); }
+
+  .section-science .card::before { background: var(--science); }
+  .section-science .cap-tag { background: var(--science-soft); color: var(--science); }
+
+  .section-maths .card::before { background: var(--maths); }
+  .section-maths .cap-tag { background: var(--maths-soft); color: var(--maths); }
+
+  .section-technologies .card::before { background: var(--technologies); }
+  .section-technologies .cap-tag { background: var(--technologies-soft); color: var(--technologies); }
+
+  .section-health .card::before { background: var(--health); }
+  .section-health .cap-tag { background: var(--health-soft); color: var(--health); }
+
+  .section-arts .card::before { background: var(--arts); }
+  .section-arts .cap-tag { background: var(--arts-soft); color: var(--arts); }
+
+  .section-languages .card::before { background: var(--languages); }
+  .section-languages .cap-tag { background: var(--languages-soft); color: var(--languages); }
+
+  .section-admin .card::before { background: var(--admin); }
+  .section-admin .cap-tag { background: var(--admin-soft); color: var(--admin); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,23,18,0.7);
+    z-index: 100;
+    padding: 24px;
+    overflow-y: auto;
+    backdrop-filter: blur(3px);
+  }
+
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+
+  .modal {
+    background: var(--card-bg);
+    border-radius: 10px;
+    max-width: 680px;
+    width: 100%;
+    margin: auto;
+    overflow: hidden;
+    animation: modal-in 0.22s ease;
+  }
+
+  @keyframes modal-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1.5px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .modal-subject-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+
+  .modal-close {
+    background: none;
+    border: 1.5px solid var(--rule);
+    border-radius: 6px;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--ink-light);
+    flex-shrink: 0;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-close:hover { background: var(--bg); }
+
+  .modal-body {
+    padding: 24px 28px;
+  }
+
+  .modal-section-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 10px;
+    margin-top: 20px;
+  }
+
+  .modal-section-label:first-child { margin-top: 0; }
+
+  .prompt-box {
+    background: var(--bg);
+    border: 1.5px solid var(--rule);
+    border-radius: 6px;
+    padding: 16px 18px;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .copy-btn {
+    margin-top: 10px;
+    padding: 8px 18px;
+    background: var(--ink);
+    color: #f5f2eb;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .copy-btn:hover { background: #333; }
+  .copy-btn.copied { background: var(--maths); }
+
+  .modal-caps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  .modal-cap-tag {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: var(--bg);
+    color: var(--ink-light);
+    border: 1.5px solid var(--rule);
+  }
+
+  .modal-subjects { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  .modal-subject-tag {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .modal-footer {
+    padding: 16px 28px;
+    border-top: 1.5px solid var(--rule);
+    font-size: 0.8rem;
+    color: var(--ink-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--ink-light);
+  }
+
+  .empty-icon { font-size: 2.5rem; margin-bottom: 16px; }
+  .empty h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 8px; color: var(--ink); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: #9e9689;
+    padding: 32px;
+    text-align: center;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  footer a { color: #c8b97a; text-decoration: none; border-bottom: 1px solid #c8b97a55; }
+  footer a:hover { border-color: #c8b97a; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .masthead-inner { grid-template-columns: 1fr; gap: 16px; }
+    .masthead-stat { text-align: left; }
+    .controls, .content { padding-left: 16px; padding-right: 16px; }
+    .citation-strip { padding: 10px 16px; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <div class="masthead-kicker">Australian F–10 AI Research · 2025</div>
+      <h1>Teacher AI Prompt<br><em>Taxonomy</em></h1>
+      <p class="masthead-sub">
+        A curated collection of teacher-authored prompts for AI tools, organised by school subject.
+        From a study of educator AI practice in Australian schools —
+        <a href="https://link.springer.com/article/10.1007/s13384-024-00787-0" target="_blank" rel="noopener">
+          Crosthwaite, Smala &amp; Spinelli (2025), <em>The Australian Educational Researcher</em>
+        </a>.
+      </p>
+    </div>
+    <div class="masthead-stat">
+      <div class="stat-num" id="total-count">—</div>
+      <div class="stat-label">Prompts</div>
+    </div>
+  </div>
+</header>
+
+<div class="citation-strip">
+  <div class="citation-strip-inner">
+    <span>📖</span>
+    <span>
+      <strong>Cite this work:</strong>
+      Crosthwaite, P., Smala, S. &amp; Spinelli, F. (2025). Prompting for pedagogy? Australian F-10 teachers' generative AI prompting use cases.
+      <em>The Australian Educational Researcher, 52</em>, 1795–1825.
+      <a href="https://doi.org/10.1007/s13384-024-00787-0" target="_blank" rel="noopener">https://doi.org/10.1007/s13384-024-00787-0</a>
+    </span>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="controls-row">
+    <span class="controls-label">Search</span>
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="search" id="search" placeholder="Search prompts…" autocomplete="off">
+    </div>
+    <span class="controls-label" style="margin-left:8px">Filter</span>
+  </div>
+  <div class="filter-pills">
+    <button class="pill active" data-subject="All">All subjects</button>
+    <button class="pill" data-subject="English">English</button>
+    <button class="pill" data-subject="Humanities and Social Science">Humanities &amp; Social Sc.</button>
+    <button class="pill" data-subject="Science">Science</button>
+    <button class="pill" data-subject="Maths">Maths</button>
+    <button class="pill" data-subject="Technologies">Technologies</button>
+    <button class="pill" data-subject="Health and physical education">Health &amp; PE</button>
+    <button class="pill" data-subject="The arts">The Arts</button>
+    <button class="pill" data-subject="Languages">Languages</button>
+    <button class="pill" data-subject="General / Admin">General / Admin</button>
+  </div>
+  <div class="results-count" id="results-count"></div>
+</div>
+
+<main class="content" id="content">
+  <div class="empty"><div class="empty-icon">⏳</div><p>Loading prompts…</p></div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-subject-label" id="modal-subject-label"></div>
+        <div class="modal-title" id="modal-title"></div>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section-label">Prompt</div>
+      <div class="prompt-box" id="modal-prompt"></div>
+      <button class="copy-btn" id="copy-btn">Copy prompt</button>
+
+      <div id="modal-caps-section">
+        <div class="modal-section-label">General Capabilities</div>
+        <div class="modal-caps" id="modal-caps"></div>
+      </div>
+
+      <div id="modal-subjects-section">
+        <div class="modal-section-label">Learning Areas</div>
+        <div class="modal-subjects" id="modal-subjects"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span>Contributed by</span>
+      <strong id="modal-author"></strong>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>
+    Prompts sourced from:
+    Crosthwaite, P., Smala, S. &amp; Spinelli, F. (2025). Prompting for pedagogy?
+    Australian F-10 teachers' generative AI prompting use cases.
+    <em>The Australian Educational Researcher, 52</em>, 1795–1825.<br>
+    <a href="https://doi.org/10.1007/s13384-024-00787-0" target="_blank" rel="noopener">
+      https://doi.org/10.1007/s13384-024-00787-0
+    </a>
+  </p>
+  <p style="margin-top:10px; font-size:0.75rem;">
+    This site presents the prompt taxonomy for educational reference only.
+  </p>
+</footer>
+
+<script>
+const SUBJECT_CONFIG = {
+  "English":                        { css: "section-english",    dot: "#c0392b", color: "#c0392b" },
+  "Humanities and Social Science":   { css: "section-humanities", dot: "#7b5ea7", color: "#7b5ea7" },
+  "Science":                         { css: "section-science",    dot: "#1a6e8e", color: "#1a6e8e" },
+  "Maths":                           { css: "section-maths",      dot: "#2e7d32", color: "#2e7d32" },
+  "Technologies":                    { css: "section-technologies",dot: "#e65100", color: "#e65100" },
+  "Health and physical education":   { css: "section-health",     dot: "#00838f", color: "#00838f" },
+  "The arts":                        { css: "section-arts",       dot: "#ad1457", color: "#ad1457" },
+  "Languages":                       { css: "section-languages",  dot: "#5d4037", color: "#5d4037" },
+  "General / Admin":                 { css: "section-admin",      dot: "#455a64", color: "#455a64" }
+};
+
+const SUBJECT_ORDER = [
+  "English","Humanities and Social Science","Science","Maths",
+  "Technologies","Health and physical education","The arts","Languages","General / Admin"
+];
+
+let ALL_DATA = {};
+let activeSubject = "All";
+let searchQuery = "";
+
+function parseCaps(str) {
+  if (!str || str === 'nan') return [];
+  return str.split(',').map(s => s.trim()).filter(Boolean);
+}
+
+function buildCards(subject, items) {
+  const cfg = SUBJECT_CONFIG[subject];
+  const sectionEl = document.createElement('section');
+  sectionEl.className = `subject-section ${cfg.css}`;
+  sectionEl.dataset.subject = subject;
+
+  sectionEl.innerHTML = `
+    <div class="subject-header">
+      <div class="subject-dot" style="background:${cfg.dot}"></div>
+      <h2 class="subject-title">${subject}</h2>
+      <span class="subject-count section-count-label">${items.length} prompt${items.length !== 1 ? 's' : ''}</span>
+    </div>
+    <div class="card-grid"></div>
+  `;
+
+  const grid = sectionEl.querySelector('.card-grid');
+
+  items.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.idx = idx;
+    card.dataset.subject = subject;
+
+    const caps = parseCaps(item.capabilities);
+    const capHtml = caps.slice(0, 3).map(c =>
+      `<span class="cap-tag">${c}</span>`
+    ).join('') + (caps.length > 3 ? `<span class="cap-tag">+${caps.length - 3} more</span>` : '');
+
+    const crossSubjectHtml = item.subjects.length > 1
+      ? `<div><span class="cross-subject-badge">Cross-curricular</span></div>`
+      : '';
+
+    card.innerHTML = `
+      <div class="card-prompt">${escapeHtml(item.prompt)}</div>
+      <div class="card-name">${escapeHtml(item.name)}</div>
+      ${caps.length ? `<div class="cap-tags">${capHtml}</div>` : ''}
+      ${crossSubjectHtml}
+    `;
+
+    card.addEventListener('click', () => openModal(item, subject));
+    grid.appendChild(card);
+  });
+
+  return sectionEl;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+            .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function render() {
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+  let totalVisible = 0;
+  const q = searchQuery.toLowerCase();
+
+  const subjectsToShow = activeSubject === "All"
+    ? SUBJECT_ORDER
+    : [activeSubject];
+
+  subjectsToShow.forEach(subject => {
+    const items = ALL_DATA[subject] || [];
+    const filtered = q
+      ? items.filter(it =>
+          it.prompt.toLowerCase().includes(q) ||
+          it.name.toLowerCase().includes(q) ||
+          it.capabilities.toLowerCase().includes(q)
+        )
+      : items;
+
+    if (!filtered.length) return;
+    totalVisible += filtered.length;
+    content.appendChild(buildCards(subject, filtered));
+  });
+
+  if (!totalVisible) {
+    content.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🔍</div>
+        <h3>No prompts found</h3>
+        <p>Try a different search term or subject filter.</p>
+      </div>`;
+  }
+
+  document.getElementById('results-count').textContent =
+    totalVisible === 1 ? 'Showing 1 prompt' : `Showing ${totalVisible} prompts`;
+}
+
+function openModal(item, subject) {
+  const cfg = SUBJECT_CONFIG[subject];
+  document.getElementById('modal-subject-label').textContent = subject;
+  document.getElementById('modal-subject-label').style.color = cfg.color;
+  document.getElementById('modal-title').textContent = item.prompt.length > 60
+    ? item.prompt.slice(0, 60) + '…' : item.prompt;
+  document.getElementById('modal-prompt').textContent = item.prompt;
+  document.getElementById('modal-author').textContent = item.name;
+
+  const caps = parseCaps(item.capabilities);
+  const capsSection = document.getElementById('modal-caps-section');
+  const capsEl = document.getElementById('modal-caps');
+  if (caps.length) {
+    capsEl.innerHTML = caps.map(c => `<span class="modal-cap-tag">${escapeHtml(c)}</span>`).join('');
+    capsSection.style.display = '';
+  } else {
+    capsSection.style.display = 'none';
+  }
+
+  const subjSection = document.getElementById('modal-subjects-section');
+  const subjEl = document.getElementById('modal-subjects');
+  if (item.subjects.length > 1) {
+    subjEl.innerHTML = item.subjects.map(s =>
+      `<span class="modal-subject-tag" style="background:${SUBJECT_CONFIG[s]?.color || '#555'}">${escapeHtml(s)}</span>`
+    ).join('');
+    subjSection.style.display = '';
+  } else {
+    subjSection.style.display = 'none';
+  }
+
+  const copyBtn = document.getElementById('copy-btn');
+  copyBtn.textContent = 'Copy prompt';
+  copyBtn.classList.remove('copied');
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+document.getElementById('copy-btn').addEventListener('click', () => {
+  const prompt = document.getElementById('modal-prompt').textContent;
+  navigator.clipboard.writeText(prompt).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy prompt';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+});
+
+document.querySelectorAll('.pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    activeSubject = pill.dataset.subject;
+    render();
+  });
+});
+
+let searchTimer;
+document.getElementById('search').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    searchQuery = e.target.value.trim();
+    render();
+  }, 180);
+});
+
+// Load data
+fetch('prompts.json')
+  .then(r => r.json())
+  .then(data => {
+    ALL_DATA = data;
+    const total = Object.values(data).reduce((s, v) => s + v.length, 0);
+    document.getElementById('total-count').textContent = total;
+    render();
+  })
+  .catch(err => {
+    document.getElementById('content').innerHTML =
+      `<div class="empty"><div class="empty-icon">⚠️</div><p>Could not load prompt data. Make sure prompts.json is in the same folder as index.html.</p></div>`;
+  });
+</script>
+</body>
+</html>
